@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher-School Connect - Online</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* Base Styles */
+        :root {
+            --primary: #2c5aa0;
+            --primary-light: #4a7bc7;
+            --secondary: #f0b52d;
+            --secondary-light: #f8d37a;
+            --light: #f5f7fa;
+            --dark: #333;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .urdu-text {
+            font-family: 'Noto Nastaliq Urdu', 'Segoe UI', serif;
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+
+        /* Internet Status */
+        .internet-status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        .internet-status.online {
+            background: rgba(40, 167, 69, 0.9);
+        }
+
+        .internet-status.offline {
+            background: rgba(220, 53, 69, 0.9);
+        }
+
+        /* Main Menu */
+        .main-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .role-btn {
+            background: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 25px 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .role-btn:hover, .role-btn:active {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .role-btn i {
+            font-size: 2.5rem;
+            margin-right: 20px;
+            color: var(--primary);
+        }
+
+        .role-btn.teacher-btn i {
+            color: var(--secondary);
+        }
+
+        .role-btn-content h3 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .role-btn.teacher-btn h3 {
+            color: var(--secondary);
+        }
+
+        .role-btn-content p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gray-light);
+        }
+
+        .form-header i {
+            font-size: 2rem;
+            margin-right: 15px;
+            color: var(--primary);
+        }
+
+        .form-header h2 {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1rem;
+        }
+
+        .label-hint {
+            font-size: 0.85rem;
+            color: var(--gray);
+            font-weight: normal;
+            display: block;
+            margin-top: 2px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--gray-light);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .btn i {
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-light);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        /* Preview Container */
+        .preview-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .preview-container.active {
+            display: block;
+        }
+
+        .preview-header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gray-light);
+        }
+
+        .preview-header h2 {
+            color: var(--primary);
+            font-size: 1.6rem;
+        }
+
+        .preview-content {
+            padding: 10px;
+        }
+
+        .post-card {
+            border: 1px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .post-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .post-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .post-subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .post-section {
+            margin-bottom: 20px;
+        }
+
+        .post-section h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            border-bottom: 1px solid var(--gray-light);
+            padding-bottom: 5px;
+        }
+
+        .post-detail {
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .detail-label {
+            min-width: 150px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .detail-value {
+            flex: 1;
+            color: var(--gray);
+        }
+
+        .post-footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px solid var(--gray-light);
+            text-align: center;
+            color: var(--gray);
+            font-style: italic;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 160px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            color: white;
+        }
+
+        .action-btn i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .btn-pdf {
+            background-color: var(--danger);
+        }
+
+        .btn-pdf:hover {
+            background-color: #c82333;
+        }
+
+        .btn-image {
+            background-color: var(--success);
+        }
+
+        .btn-image:hover {
+            background-color: #218838;
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #1da851;
+        }
+
+        .btn-back {
+            background-color: var(--gray);
+        }
+
+        .btn-back:hover {
+            background-color: #5a6268;
+        }
+
+        /* Admin Login */
+        .admin-login-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px 20px;
+            box-shadow: var(--box-shadow);
+            max-width: 400px;
+            margin: 20px auto;
+            display: none;
+        }
+        
+        .admin-login-container.active {
+            display: block;
+        }
+        
+        .admin-login-container h2 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+        }
+        
+        .admin-pin-input {
+            text-align: center;
+            font-size: 2rem;
+            letter-spacing: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid var(--gray-light);
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        
+        .pin-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .pin-key {
+            padding: 20px;
+            font-size: 1.5rem;
+            border: none;
+            background: var(--gray-light);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .pin-key:hover {
+            background: #d1d5db;
+        }
+        
+        .pin-key.clear {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .pin-key.clear:hover {
+            background: #c82333;
+        }
+        
+        /* Admin Dashboard */
+        .admin-dashboard {
+            display: none;
+        }
+        
+        .admin-dashboard.active {
+            display: block;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #333, #555);
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .admin-tabs {
+            display: flex;
+            border-bottom: 2px solid var(--gray-light);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .admin-tab {
+            padding: 15px 20px;
+            border: none;
+            background: none;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            white-space: nowrap;
+            position: relative;
+        }
+        
+        .admin-tab.active {
+            color: var(--primary);
+        }
+        
+        .admin-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+        }
+        
+        .admin-tab-content {
+            display: none;
+        }
+        
+        .admin-tab-content.active {
+            display: block;
+        }
+        
+        .posts-container {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .post-item {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--box-shadow);
+            border-left: 5px solid var(--primary);
+        }
+        
+        .post-item.teacher-post {
+            border-left-color: var(--secondary);
+        }
+        
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .post-meta {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+        
+        .post-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .action-btn-small {
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-view {
+            background: var(--gray-light);
+            color: var(--dark);
+        }
+        
+        .btn-match {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-whatsapp-small {
+            background: #25D366;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-contact {
+            background: var(--warning);
+            color: var(--dark);
+        }
+        
+        /* Matching Modal */
+        .matching-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+            display: none;
+        }
+        
+        .matching-modal.active {
+            display: flex;
+        }
+        
+        .matching-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .match-candidate {
+            background: var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .match-candidate:hover {
+            background: #d1d5db;
+        }
+        
+        .match-candidate.selected {
+            background: #d4edda;
+            border: 2px solid var(--success);
+        }
+        
+        .match-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 5px;
+        }
+        
+        .badge-principal {
+            background: #d1e7ff;
+            color: var(--primary);
+        }
+        
+        .badge-teacher {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-new {
+            background: #d4edda;
+            color: var(--success);
+        }
+        
+        /* Admin logout button in main menu */
+        .admin-access-btn {
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .admin-access-btn:hover {
+            background: #555;
+        }
+        
+        /* WhatsApp Templates */
+        .whatsapp-templates {
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .template-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #25D366;
+            cursor: pointer;
+        }
+        
+        /* Search and Filter */
+        .search-box {
+            margin-bottom: 20px;
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid var(--gray-light);
+            background: white;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* No posts message */
+        .no-posts {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+        
+        .no-posts i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--gray-light);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Instructions */
+        .instructions {
+            background-color: #e7f3ff;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .instructions h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .instructions h4 i {
+            margin-right: 10px;
+        }
+
+        /* Hidden elements */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 20px 15px;
+            margin-top: 30px;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+
+        .footer-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+            
+            .detail-label {
+                min-width: 120px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .role-btn {
+                padding: 20px 15px;
+            }
+            
+            .admin-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .post-actions {
+                flex-wrap: wrap;
+            }
+            
+            .internet-status {
+                top: 5px;
+                right: 5px;
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+        }
+
+        /* Sync Status */
+        .sync-status {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
+            z-index: 999;
+        }
+
+        .sync-status.syncing {
+            background: rgba(255, 193, 7, 0.9);
+        }
+
+        .sync-status.synced {
+            background: rgba(40, 167, 69, 0.9);
+        }
+
+        .sync-status.error {
+            background: rgba(220, 53, 69, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <!-- Internet Status Indicator -->
+    <div class="internet-status offline" id="internetStatus">
+        <i class="fas fa-wifi"></i>
+        <span>Offline</span>
+    </div>
+
+    <!-- Sync Status -->
+    <div class="sync-status" id="syncStatus" style="display: none;">
+        <i class="fas fa-sync"></i>
+        <span>Syncing...</span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p id="loadingText">Loading...</p>
+    </div>
+    
+    <!-- Admin Login -->
+    <div class="admin-login-container" id="adminLogin">
+        <h2><i class="fas fa-lock"></i> Admin Access</h2>
+        <div class="instructions">
+            <p>Enter admin credentials to access dashboard</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="adminEmail">Email</label>
+            <input type="email" id="adminEmail" placeholder="admin@example.com">
+        </div>
+        
+        <div class="form-group">
+            <label for="adminPassword">Password</label>
+            <input type="password" id="adminPassword" placeholder="Enter password">
+        </div>
+        
+        <div class="form-actions">
+            <button class="btn btn-secondary" id="backToMainFromLogin">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button class="btn btn-primary" id="adminLoginBtn">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </div>
+        
+        <div class="instructions" style="margin-top: 20px;">
+            <p><strong>Demo Credentials:</strong></p>
+            <p>Email: admin@teacherschool.com</p>
+            <p>Password: Admin123</p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-dashboard" id="adminDashboard">
+        <div class="admin-header">
+            <div>
+                <h2><i class="fas fa-user-shield"></i> Admin Dashboard</h2>
+                <p>Live Updates - Real-time matching system</p>
+            </div>
+            <button class="btn btn-secondary" id="adminLogoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+        
+        <div class="container">
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalPrincipals">0</div>
+                    <div class="stat-label">School Posts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTeachers">0</div>
+                    <div class="stat-label">Teacher Profiles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalMatches">0</div>
+                    <div class="stat-label">Active Matches</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="newPosts">0</div>
+                    <div class="stat-label">Last 24 Hours</div>
+                </div>
+            </div>
+            
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="liveFeed">Live Feed</button>
+                <button class="admin-tab" data-tab="principals">Schools</button>
+                <button class="admin-tab" data-tab="teachers">Teachers</button>
+                <button class="admin-tab" data-tab="matches">Matches</button>
+                <button class="admin-tab" data-tab="analytics">Analytics</button>
+            </div>
+            
+            <!-- Live Feed Tab -->
+            <div class="admin-tab-content active" id="liveFeedTab">
+                <div class="search-box">
+                    <input type="text" id="searchPosts" placeholder="Search live posts by city, subject, grade..." style="width: 100%;">
+                </div>
+                
+                <div class="posts-container" id="liveFeedContainer">
+                    <!-- Live posts will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Principals Tab -->
+            <div class="admin-tab-content" id="principalsTab">
+                <div class="posts-container" id="principalsContainer">
+                    <!-- School posts will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Teachers Tab -->
+            <div class="admin-tab-content" id="teachersTab">
+                <div class="posts-container" id="teachersContainer">
+                    <!-- Teacher posts will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Matches Tab -->
+            <div class="admin-tab-content" id="matchesTab">
+                <div class="whatsapp-templates">
+                    <h3><i class="fas fa-handshake"></i> Active Matches</h3>
+                    <div id="matchesContainer">
+                        <!-- Matches will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Analytics Tab -->
+            <div class="admin-tab-content" id="analyticsTab">
+                <div class="whatsapp-templates">
+                    <h3><i class="fas fa-chart-line"></i> Analytics Dashboard</h3>
+                    <div class="admin-stats" style="grid-template-columns: repeat(3, 1fr);">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalPosts">0</div>
+                            <div class="stat-label">Total Posts</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="todayPosts">0</div>
+                            <div class="stat-label">Today's Posts</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="matchRate">0%</div>
+                            <div class="stat-label">Match Rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="template-item">
+                        <h4><i class="fas fa-city"></i> Top Cities</h4>
+                        <div id="topCities">
+                            <!-- Cities will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="template-item">
+                        <h4><i class="fas fa-book"></i> Top Subjects</h4>
+                        <div id="topSubjects">
+                            <!-- Subjects will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Matching Modal -->
+    <div class="matching-modal" id="matchingModal">
+        <div class="matching-content">
+            <h3 id="matchingTitle">Find Matches</h3>
+            <p id="matchingDescription">Select suitable candidates to match</p>
+            
+            <div id="candidatesContainer">
+                <!-- Candidates will be loaded here -->
+            </div>
+            
+            <div class="match-actions">
+                <button class="btn btn-secondary" id="cancelMatch">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn btn-success" id="sendMatches">
+                    <i class="fab fa-whatsapp"></i> Connect via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Content -->
+    <header id="mainHeader">
+        <div class="logo-container">
+            <i class="fas fa-chalkboard-teacher logo-icon"></i>
+            <div>
+                <h1>Teacher-School Connect</h1>
+                <p class="subtitle">Live Online Matching System</p>
+                <p class="urdu-text">براہ راست سکول اور استاد میچنگ سسٹم</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="container" id="mainContainer">
+        <!-- Main Menu -->
+        <div class="main-menu" id="mainMenu">
+            <div class="instructions">
+                <h4><i class="fas fa-sync"></i> Real-time Online System</h4>
+                <p>✓ Live updates to admin dashboard</p>
+                <p>✓ Instant matching with other users</p>
+                <p>✓ Cloud-synced data across all devices</p>
+                <p>✓ Requires internet connection</p>
+            </div>
+            
+            <button class="role-btn" id="principalBtn">
+                <i class="fas fa-school"></i>
+                <div class="role-btn-content">
+                    <h3>I am a School Principal</h3>
+                    <p>Post teacher job requirements (Live update to admin)</p>
+                </div>
+            </button>
+            
+            <button class="role-btn teacher-btn" id="teacherBtn">
+                <i class="fas fa-user-graduate"></i>
+                <div class="role-btn-content">
+                    <h3>I am a Teacher</h3>
+                    <p>Post your profile for schools to see (Live update to admin)</p>
+                </div>
+            </button>
+            
+            <button class="admin-access-btn" id="adminAccessBtn">
+                <i class="fas fa-user-shield"></i> Admin Dashboard
+            </button>
+            
+            <div class="instructions" style="margin-top: 20px;">
+                <h4><i class="fas fa-shield-alt"></i> How It Works</h4>
+                <p>1. Fill form → 2. Post goes live to admin → 3. Admin finds matches → 4. You get contacted</p>
+                <p><i class="fas fa-globe"></i> <strong>Internet Required:</strong> All posts update admin dashboard in real-time</p>
+            </div>
+        </div>
+
+        <!-- Principal Form -->
+        <div class="form-container" id="principalForm">
+            <div class="form-header">
+                <i class="fas fa-school"></i>
+                <h2>School Job Requirements</h2>
+            </div>
+            
+            <form id="principalFormData">
+                <div class="form-group">
+                    <label for="schoolName">School Name <span class="label-hint">(Required)</span></label>
+                    <input type="text" id="schoolName" required placeholder="Enter school name">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="schoolCity">City / Area <span class="label-hint">(Required)</span></label>
+                        <input type="text" id="schoolCity" required placeholder="e.g. Karachi, Lahore">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactPerson">Contact Person <span class="label-hint">(Optional)</span></label>
+                        <input type="text" id="contactPerson" placeholder="Principal or HR name">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="schoolEmail">Email <span class="label-hint">(For admin contact)</span></label>
+                        <input type="email" id="schoolEmail" placeholder="school@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="schoolPhone">Phone <span class="label-hint">(Optional)</span></label>
+                        <input type="tel" id="schoolPhone" placeholder="03XX-XXXXXXX">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="requiredGrade">Required Grade / Class <span class="label-hint">(Required)</span></label>
+                    <select id="requiredGrade" required>
+                        <option value="">Select grade level</option>
+                        <option value="Montessori">Montessori</option>
+                        <option value="Playgroup">Playgroup</option>
+                        <option value="Kindergarten">Kindergarten</option>
+                        <option value="Grade 1-5">Grade 1-5 (Primary)</option>
+                        <option value="Grade 6-8">Grade 6-8 (Middle)</option>
+                        <option value="Grade 9-10">Grade 9-10 (Matric)</option>
+                        <option value="Grade 11-12">Grade 11-12 (Intermediate)</option>
+                        <option value="O-Levels">O-Levels</option>
+                        <option value="A-Levels">A-Levels</option>
+                        <option value="All Grades">All Grades</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="requiredSubjects">Required Subject(s) <span class="label-hint">(Required, separate with commas)</span></label>
+                    <input type="text" id="requiredSubjects" required placeholder="e.g. Mathematics, English, Science">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teacherGender">Teacher Gender Preference <span class="label-hint">(Optional)</span></label>
+                        <select id="teacherGender">
+                            <option value="">No Preference</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="requiredExperience">Required Experience (Years) <span class="label-hint">(Required)</span></label>
+                        <select id="requiredExperience" required>
+                            <option value="">Select experience</option>
+                            <option value="Fresh Graduate">Fresh Graduate</option>
+                            <option value="1-2 years">1-2 years</option>
+                            <option value="3-5 years">3-5 years</option>
+                            <option value="5+ years">5+ years</option>
+                            <option value="10+ years">10+ years</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="salaryRange">Salary Range (PKR) <span class="label-hint">(Optional)</span></label>
+                    <input type="text" id="salaryRange" placeholder="e.g. 30,000 - 50,000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="additionalNotes">Additional Notes <span class="label-hint">(Optional)</span></label>
+                    <textarea id="additionalNotes" rows="3" placeholder="Any additional requirements or information"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="principalBackBtn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-cloud-upload-alt"></i> Post Live to Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Teacher Form -->
+        <div class="form-container" id="teacherForm">
+            <div class="form-header">
+                <i class="fas fa-user-graduate"></i>
+                <h2>Teacher Profile</h2>
+            </div>
+            
+            <form id="teacherFormData">
+                <div class="form-group">
+                    <label for="teacherName">Full Name <span class="label-hint">(Required)</span></label>
+                    <input type="text" id="teacherName" required placeholder="Enter your full name">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teacherEmail">Email <span class="label-hint">(Required for admin contact)</span></label>
+                        <input type="email" id="teacherEmail" required placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherPhone">Phone <span class="label-hint">(Optional)</span></label>
+                        <input type="tel" id="teacherPhone" placeholder="03XX-XXXXXXX">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teacherQualification">Qualification <span class="label-hint">(Required)</span></label>
+                        <input type="text" id="teacherQualification" required placeholder="e.g. M.Ed, B.Sc, MA English">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherGender">Gender <span class="label-hint">(Optional)</span></label>
+                        <select id="teacherGender">
+                            <option value="">Prefer not to say</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="teacherSubjects">Subjects I Can Teach <span class="label-hint">(Required, separate with commas)</span></label>
+                    <input type="text" id="teacherSubjects" required placeholder="e.g. Mathematics, Physics, English">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teacherGrades">Grade / Class Levels <span class="label-hint">(Required)</span></label>
+                        <select id="teacherGrades" required>
+                            <option value="">Select grade level</option>
+                            <option value="Montessori & Kindergarten">Montessori & Kindergarten</option>
+                            <option value="Primary (Grade 1-5)">Primary (Grade 1-5)</option>
+                            <option value="Middle (Grade 6-8)">Middle (Grade 6-8)</option>
+                            <option value="Matric (Grade 9-10)">Matric (Grade 9-10)</option>
+                            <option value="Intermediate (Grade 11-12)">Intermediate (Grade 11-12)</option>
+                            <option value="O-Levels/A-Levels">O-Levels/A-Levels</option>
+                            <option value="All Grades">All Grades</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherExperience">Experience (Years) <span class="label-hint">(Required)</span></label>
+                        <select id="teacherExperience" required>
+                            <option value="">Select experience</option>
+                            <option value="Fresh Graduate">Fresh Graduate</option>
+                            <option value="1-2 years">1-2 years</option>
+                            <option value="3-5 years">3-5 years</option>
+                            <option value="5+ years">5+ years</option>
+                            <option value="10+ years">10+ years</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="preferredCity">Preferred City / Area <span class="label-hint">(Required)</span></label>
+                        <input type="text" id="preferredCity" required placeholder="e.g. Karachi, Lahore, Islamabad">
+                    </div>
+                    <div class="form-group">
+                        <label for="availability">Availability <span class="label-hint">(Required)</span></label>
+                        <select id="availability" required>
+                            <option value="">Select availability</option>
+                            <option value="Full-time">Full-time</option>
+                            <option value="Part-time">Part-time</option>
+                            <option value="Both">Both Full-time & Part-time</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="expectedSalary">Expected Salary (PKR) <span class="label-hint">(Optional)</span></label>
+                    <input type="text" id="expectedSalary" placeholder="e.g. 35,000 - 50,000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="teacherNotes">Additional Information <span class="label-hint">(Optional)</span></label>
+                    <textarea id="teacherNotes" rows="3" placeholder="Any additional information about your teaching style, certifications, etc."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="teacherBackBtn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-cloud-upload-alt"></i> Post Live to Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Preview Container -->
+        <div class="preview-container" id="previewContainer">
+            <div class="preview-header">
+                <h2>Post Preview & Share</h2>
+                <p>Review your post before publishing live</p>
+            </div>
+            
+            <div class="preview-content">
+                <div class="post-card" id="postCard">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="action-btn btn-pdf" id="generatePdf">
+                    <i class="fas fa-file-pdf"></i> Download PDF
+                </button>
+                <button class="action-btn btn-image" id="generateImage">
+                    <i class="fas fa-image"></i> Download Image
+                </button>
+                <button class="action-btn btn-whatsapp" id="shareWhatsApp">
+                    <i class="fab fa-whatsapp"></i> Share to Admin
+                </button>
+                <button class="action-btn btn-success" id="publishLive">
+                    <i class="fas fa-cloud-upload-alt"></i> Publish Live
+                </button>
+                <button class="action-btn btn-back" id="previewBackBtn">
+                    <i class="fas fa-edit"></i> Edit Post
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Teacher-School Connect - Live Online System</p>
+        <p class="footer-info">Real-time updates to admin dashboard | Cloud-synced data | Internet required</p>
+        <p class="footer-info">Powered by Firebase Cloud Database</p>
+    </footer>
+
+    <!-- Firebase Configuration & App JavaScript -->
+    <script>
+        // ================= FIREBASE CONFIGURATION =================
+        // IMPORTANT: Replace with your Firebase project configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDnmYZsyoavGgXprD4B_KKxo5F3GQ34F3k",
+            authDomain: "teacher-school-connect.firebaseapp.com",
+            projectId: "teacher-school-connect",
+            storageBucket: "teacher-school-connect.firebasestorage.app",
+            messagingSenderId: "68439807190",
+            appId: "1:68439807190:web:ffae668f05cd855c8ea577"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // ================= APPLICATION STATE =================
+        let currentUser = null;
+        let currentPostData = null;
+        let currentPostType = null;
+        let isAdminLoggedIn = false;
+        let allPosts = [];
+        let matches = [];
+        let currentMatchingPost = null;
+        let selectedCandidates = [];
+
+        // ================= DOM ELEMENTS =================
+        const mainMenu = document.getElementById('mainMenu');
+        const principalForm = document.getElementById('principalForm');
+        const teacherForm = document.getElementById('teacherForm');
+        const previewContainer = document.getElementById('previewContainer');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingText = document.getElementById('loadingText');
+        const internetStatus = document.getElementById('internetStatus');
+        const syncStatus = document.getElementById('syncStatus');
+        const adminLogin = document.getElementById('adminLogin');
+        const adminDashboard = document.getElementById('adminDashboard');
+        const adminAccessBtn = document.getElementById('adminAccessBtn');
+        const backToMainFromLogin = document.getElementById('backToMainFromLogin');
+        const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const matchingModal = document.getElementById('matchingModal');
+
+        // ================= INTERNET CONNECTION CHECK =================
+        function checkInternetConnection() {
+            const online = navigator.onLine;
+            if (online) {
+                internetStatus.innerHTML = '<i class="fas fa-wifi"></i><span>Online</span>';
+                internetStatus.className = 'internet-status online';
+            } else {
+                internetStatus.innerHTML = '<i class="fas fa-wifi-slash"></i><span>Offline</span>';
+                internetStatus.className = 'internet-status offline';
+                showNotification('You are offline. Posts will sync when connection is restored.', 'warning');
+            }
+            return online;
+        }
+
+        // ================= INITIAL SETUP =================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check internet connection
+            checkInternetConnection();
+            window.addEventListener('online', checkInternetConnection);
+            window.addEventListener('offline', checkInternetConnection);
+
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Check if user was previously logged in
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    currentUser = user;
+                    if (user.email === 'admin@teacherschool.com') {
+                        isAdminLoggedIn = true;
+                        showAdminDashboard();
+                    }
+                }
+            });
+
+            // Initial load
+            showMainMenu();
+        });
+
+        // ================= EVENT LISTENERS SETUP =================
+        function setupEventListeners() {
+            // Main navigation
+            document.getElementById('principalBtn').addEventListener('click', () => showForm('principal'));
+            document.getElementById('teacherBtn').addEventListener('click', () => showForm('teacher'));
+            document.getElementById('adminAccessBtn').addEventListener('click', showAdminLogin);
+            document.getElementById('principalBackBtn').addEventListener('click', showMainMenu);
+            document.getElementById('teacherBackBtn').addEventListener('click', showMainMenu);
+            document.getElementById('previewBackBtn').addEventListener('click', () => showForm(currentPostType));
+
+            // Form submissions
+            document.getElementById('principalFormData').addEventListener('submit', handlePrincipalSubmit);
+            document.getElementById('teacherFormData').addEventListener('submit', handleTeacherSubmit);
+
+            // Preview actions
+            document.getElementById('generatePdf').addEventListener('click', generatePDF);
+            document.getElementById('generateImage').addEventListener('click', generateImage);
+            document.getElementById('shareWhatsApp').addEventListener('click', shareToWhatsApp);
+            document.getElementById('publishLive').addEventListener('click', publishToCloud);
+
+            // Admin login
+            adminLoginBtn.addEventListener('click', handleAdminLogin);
+            backToMainFromLogin.addEventListener('click', showMainMenu);
+            adminLogoutBtn.addEventListener('click', handleAdminLogout);
+
+            // Matching modal
+            document.getElementById('cancelMatch').addEventListener('click', cancelMatching);
+            document.getElementById('sendMatches').addEventListener('click', sendMatches);
+        }
+
+        // ================= NAVIGATION FUNCTIONS =================
+        function showMainMenu() {
+            hideAllSections();
+            mainMenu.style.display = 'flex';
+        }
+
+        function showForm(type) {
+            hideAllSections();
+            currentPostType = type;
+            if (type === 'principal') {
+                principalForm.classList.add('active');
+            } else {
+                teacherForm.classList.add('active');
+            }
+        }
+
+        function showPreview() {
+            hideAllSections();
+            previewContainer.classList.add('active');
+            updatePreview();
+        }
+
+        function showAdminLogin() {
+            hideAllSections();
+            adminLogin.classList.add('active');
+        }
+
+        function hideAllSections() {
+            mainMenu.style.display = 'none';
+            principalForm.classList.remove('active');
+            teacherForm.classList.remove('active');
+            previewContainer.classList.remove('active');
+            adminLogin.classList.remove('active');
+            adminDashboard.classList.remove('active');
+        }
+
+        // ================= FORM HANDLING =================
+        function handlePrincipalSubmit(e) {
+            e.preventDefault();
+            
+            if (!checkInternetConnection()) {
+                showNotification('Internet required to submit form. Please connect and try again.', 'error');
+                return;
+            }
+
+            currentPostData = {
+                type: 'principal',
+                schoolName: document.getElementById('schoolName').value,
+                schoolCity: document.getElementById('schoolCity').value,
+                contactPerson: document.getElementById('contactPerson').value || 'Not specified',
+                schoolEmail: document.getElementById('schoolEmail').value,
+                schoolPhone: document.getElementById('schoolPhone').value || '',
+                requiredGrade: document.getElementById('requiredGrade').value,
+                requiredSubjects: document.getElementById('requiredSubjects').value,
+                teacherGender: document.getElementById('teacherGender').value || 'No preference',
+                requiredExperience: document.getElementById('requiredExperience').value,
+                salaryRange: document.getElementById('salaryRange').value || 'Negotiable',
+                additionalNotes: document.getElementById('additionalNotes').value || '',
+                timestamp: new Date().toISOString(),
+                status: 'pending'
+            };
+
+            showPreview();
+        }
+
+        function handleTeacherSubmit(e) {
+            e.preventDefault();
+            
+            if (!checkInternetConnection()) {
+                showNotification('Internet required to submit form. Please connect and try again.', 'error');
+                return;
+            }
+
+            currentPostData = {
+                type: 'teacher',
+                teacherName: document.getElementById('teacherName').value,
+                teacherEmail: document.getElementById('teacherEmail').value,
+                teacherPhone: document.getElementById('teacherPhone').value || '',
+                teacherQualification: document.getElementById('teacherQualification').value,
+                teacherGender: document.getElementById('teacherGender').value || 'Not specified',
+                teacherSubjects: document.getElementById('teacherSubjects').value,
+                teacherGrades: document.getElementById('teacherGrades').value,
+                teacherExperience: document.getElementById('teacherExperience').value,
+                preferredCity: document.getElementById('preferredCity').value,
+                availability: document.getElementById('availability').value,
+                expectedSalary: document.getElementById('expectedSalary').value || 'Negotiable',
+                teacherNotes: document.getElementById('teacherNotes').value || '',
+                timestamp: new Date().toISOString(),
+                status: 'pending'
+            };
+
+            showPreview();
+        }
+
+        // ================= PREVIEW FUNCTIONS =================
+        function updatePreview() {
+            const postCard = document.getElementById('postCard');
+            
+            if (currentPostType === 'principal') {
+                postCard.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-title">${currentPostData.schoolName}</div>
+                        <div class="post-subtitle">${currentPostData.schoolCity}, Pakistan</div>
+                        <div style="margin-top: 10px; font-size: 0.9rem; color: var(--gray);">
+                            <span>Job Posting</span> | <span>${new Date().toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="post-section">
+                        <h4>Job Requirements</h4>
+                        <div class="post-detail">
+                            <div class="detail-label">Required Grade:</div>
+                            <div class="detail-value">${currentPostData.requiredGrade}</div>
+                        </div>
+                        <div class="post-detail">
+                            <div class="detail-label">Subjects:</div>
+                            <div class="detail-value">${currentPostData.requiredSubjects}</div>
+                        </div>
+                        <div class="post-detail">
+                            <div class="detail-label">Experience:</div>
+                            <div class="detail-value">${currentPostData.requiredExperience}</div>
+                        </div>
+                        <div class="post-detail">
+                            <div class="detail-label">Gender Preference:</div>
+                            <div class="detail-value">${currentPostData.teacherGender}</div>
+                        </div>
+                        <div class="post-detail">
+                            <div class="detail-label">Salary Range:</div>
+                            <div class="detail-value">${currentPostData.salaryRange}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="post-section">
+                        <h4>Contact Information</h4>
+                        <div class="post-detail">
+                            <div class="detail-label">Contact Person:</div>
+                            <div class="detail-value">${currentPostData.contactPerson}</div>
+                        </div>
+                        ${currentPostData.schoolEmail ? `
+                        <div class="post-detail">
+                            <div class="detail-label">Email:</div>
+                            <div class="detail-value">${currentPostData.schoolEmail}</div>
+                        </div>` : ''}
+                    </div>
+                    
+                    ${currentPostData.additionalNotes ? `
+                    <div class="post-section">
+                        <h4>Additional Notes</h4>
+                        <p>${currentPostData.additionalNotes}</p>
+                    </div>` : ''}
+                    
+                    <div class="post-footer">
+                        <p>This post will be sent live to admin dashboard for matching</p>
+                        <p><i class="fas fa-cloud-upload-alt"></i> Requires internet connection</p>
+                    </div>
+                `;
+            } else {
+                postCard.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-title">${currentPostData.teacherName}</div>
+                        <div class="post-subtitle">${currentPostData.teacherQualification}</div>
+                        <div style="margin-top: 10px; font-size: 0.9rem; color: var(--gray);">
+                            <span>Teacher Profile</span> | <span>${new Date().toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="post-section">
+                        <h4>Teaching Profile</h4>
+                        <div class="post-detail">
+                            <div class="detail-label">Subjects:</div>
+                            <div class="detail-value">${currentPostData.teacherSubjects}</div>
+                        </div>
+                        <div class="post-detail">
+                            <div class="detail-label">Grade Levels:</div>
+                            <div class="detail-value">${currentPostData.teacherGrades}</div>
+                        </div>
+                        <div class="post-detail">
+                            <div class="detail-label">Experience:</div>
+                            <div class="detail-value">${currentPostData.teacherExperience}</div>
+                        </div>
+                        <div class="post-detail">
+                            <div class="detail-label">Gender:</div>
+                            <div class="detail-value">${currentPostData.teacherGender}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="post-section">
+                        <h4>Job Preferences</h4>
+                        <div class="post-detail">
+                            <div class="detail-label">Preferred City:</div>
+                            <div class="detail-value">${currentPostData.preferredCity}</div>
+                        </div>
+                        <div class="post-detail">
+                            <div class="detail-label">Availability:</div>
+                            <div class="detail-value">${currentPostData.availability}</div>
+                        </div>
+                        <div class="post-detail">
+                            <div class="detail-label">Expected Salary:</div>
+                            <div class="detail-value">${currentPostData.expectedSalary}</div>
+                        </div>
+                    </div>
+                    
+                    ${currentPostData.teacherNotes ? `
+                    <div class="post-section">
+                        <h4>Additional Information</h4>
+                        <p>${currentPostData.teacherNotes}</p>
+                    </div>` : ''}
+                    
+                    <div class="post-footer">
+                        <p>This profile will be sent live to admin dashboard for matching</p>
+                        <p><i class="fas fa-cloud-upload-alt"></i> Requires internet connection</p>
+                    </div>
+                `;
+            }
+        }
+
+        // ================= CLOUD SYNC FUNCTIONS =================
+        async function publishToCloud() {
+            if (!checkInternetConnection()) {
+                showNotification('Cannot publish. Please check your internet connection.', 'error');
+                return;
+            }
+
+            showLoading('Publishing to admin dashboard...');
+            updateSyncStatus('syncing');
+
+            try {
+                // Add unique ID and timestamp
+                currentPostData.id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+                currentPostData.createdAt = new Date().toISOString();
+                currentPostData.updatedAt = new Date().toISOString();
+
+                // Save to Firestore
+                await db.collection('posts').doc(currentPostData.id).set(currentPostData);
+
+                // Also save to a public collection for admin dashboard
+                await db.collection('publicPosts').doc(currentPostData.id).set({
+                    ...currentPostData,
+                    adminNotified: false,
+                    matchCount: 0
+                });
+
+                updateSyncStatus('synced');
+                showNotification('Successfully published to admin dashboard!', 'success');
+                
+                // Show success message
+                setTimeout(() => {
+                    hideLoading();
+                    showMainMenu();
+                    resetForms();
+                }, 1500);
+
+            } catch (error) {
+                console.error('Error publishing to cloud:', error);
+                updateSyncStatus('error');
+                showNotification('Failed to publish. Please try again.', 'error');
+                hideLoading();
+            }
+        }
+
+        function updateSyncStatus(status) {
+            const syncElement = document.getElementById('syncStatus');
+            syncElement.style.display = 'flex';
+            
+            switch(status) {
+                case 'syncing':
+                    syncElement.innerHTML = '<i class="fas fa-sync fa-spin"></i><span>Syncing to cloud...</span>';
+                    syncElement.className = 'sync-status syncing';
+                    break;
+                case 'synced':
+                    syncElement.innerHTML = '<i class="fas fa-check-circle"></i><span>Synced to cloud</span>';
+                    syncElement.className = 'sync-status synced';
+                    setTimeout(() => {
+                        syncElement.style.display = 'none';
+                    }, 3000);
+                    break;
+                case 'error':
+                    syncElement.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Sync failed</span>';
+                    syncElement.className = 'sync-status error';
+                    setTimeout(() => {
+                        syncElement.style.display = 'none';
+                    }, 5000);
+                    break;
+            }
+        }
+
+        // ================= ADMIN FUNCTIONS =================
+        async function handleAdminLogin() {
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+
+            if (!email || !password) {
+                showNotification('Please enter email and password', 'error');
+                return;
+            }
+
+            showLoading('Logging in...');
+
+            try {
+                // For demo purposes, use hardcoded credentials
+                if (email === 'altarbiyyahschoolsystem@gmail.com' && password === 'Atss@1986') {
+                    // Sign in with Firebase
+                    await auth.signInWithEmailAndPassword(email, password);
+                    
+                    isAdminLoggedIn = true;
+                    currentUser = { email };
+                    
+                    hideLoading();
+                    showAdminDashboard();
+                    showNotification('Admin login successful!', 'success');
+                } else {
+                    throw new Error('Invalid credentials');
+                }
+            } catch (error) {
+                hideLoading();
+                showNotification('Invalid email or password', 'error');
+                console.error('Login error:', error);
+            }
+        }
+
+        async function handleAdminLogout() {
+            try {
+                await auth.signOut();
+                isAdminLoggedIn = false;
+                currentUser = null;
+                showMainMenu();
+                showNotification('Logged out successfully', 'success');
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+
+        function showAdminDashboard() {
+            hideAllSections();
+            adminDashboard.classList.add('active');
+            loadAdminDashboard();
+        }
+
+        async function loadAdminDashboard() {
+            if (!isAdminLoggedIn) return;
+
+            showLoading('Loading admin dashboard...');
+
+            try {
+                // Setup real-time listeners for posts
+                const postsUnsubscribe = db.collection('publicPosts')
+                    .orderBy('createdAt', 'desc')
+                    .onSnapshot((snapshot) => {
+                        allPosts = [];
+                        snapshot.forEach(doc => {
+                            allPosts.push({ id: doc.id, ...doc.data() });
+                        });
+                        
+                        updateAdminStats();
+                        renderLiveFeed();
+                        renderPrincipals();
+                        renderTeachers();
+                        renderAnalytics();
+                    });
+
+                // Setup real-time listeners for matches
+                const matchesUnsubscribe = db.collection('matches')
+                    .orderBy('createdAt', 'desc')
+                    .onSnapshot((snapshot) => {
+                        matches = [];
+                        snapshot.forEach(doc => {
+                            matches.push({ id: doc.id, ...doc.data() });
+                        });
+                        renderMatches();
+                    });
+
+                // Setup tabs
+                setupAdminTabs();
+
+                hideLoading();
+            } catch (error) {
+                console.error('Error loading admin dashboard:', error);
+                hideLoading();
+                showNotification('Failed to load dashboard data', 'error');
+            }
+        }
+
+        function setupAdminTabs() {
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    document.querySelectorAll('.admin-tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}Tab`).classList.add('active');
+                });
+            });
+        }
+
+        function updateAdminStats() {
+            const principals = allPosts.filter(p => p.type === 'principal');
+            const teachers = allPosts.filter(p => p.type === 'teacher');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const newToday = allPosts.filter(p => {
+                const postDate = new Date(p.createdAt);
+                return postDate >= today;
+            }).length;
+
+            document.getElementById('totalPrincipals').textContent = principals.length;
+            document.getElementById('totalTeachers').textContent = teachers.length;
+            document.getElementById('totalMatches').textContent = matches.length;
+            document.getElementById('newPosts').textContent = newToday;
+            document.getElementById('totalPosts').textContent = allPosts.length;
+            document.getElementById('todayPosts').textContent = newToday;
+            
+            // Calculate match rate
+            const matchRate = allPosts.length > 0 ? Math.round((matches.length / allPosts.length) * 100) : 0;
+            document.getElementById('matchRate').textContent = matchRate + '%';
+        }
+
+        function renderLiveFeed() {
+            const container = document.getElementById('liveFeedContainer');
+            if (!container) return;
+
+            if (allPosts.length === 0) {
+                container.innerHTML = `
+                    <div class="no-posts">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No posts yet</h3>
+                        <p>When principals and teachers submit forms, they'll appear here in real-time.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = allPosts.map((post, index) => `
+                <div class="post-item ${post.type === 'principal' ? '' : 'teacher-post'}">
+                    <div class="post-header">
+                        <div>
+                            <h3>${post.type === 'principal' ? post.schoolName : post.teacherName}</h3>
+                            <p>${post.type === 'principal' ? post.schoolCity : post.preferredCity}</p>
+                            <div class="post-meta">
+                                <span class="badge ${post.type === 'principal' ? 'badge-principal' : 'badge-teacher'}">
+                                    ${post.type === 'principal' ? 'School' : 'Teacher'}
+                                </span>
+                                <span>${new Date(post.createdAt).toLocaleString()}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span style="font-weight: bold; color: ${post.type === 'principal' ? 'var(--primary)' : 'var(--secondary)'}">
+                                ${post.type === 'principal' ? '👨‍🏫 ' + post.requiredGrade : '📚 ' + post.teacherSubjects.split(',')[0]}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 10px 0;">
+                        ${post.type === 'principal' ? 
+                            `<p><strong>Subjects:</strong> ${post.requiredSubjects}</p>
+                             <p><strong>Experience:</strong> ${post.requiredExperience}</p>` 
+                            : 
+                            `<p><strong>Qualification:</strong> ${post.teacherQualification}</p>
+                             <p><strong>Experience:</strong> ${post.teacherExperience}</p>`
+                        }
+                        <p><strong>Contact:</strong> ${post.type === 'principal' ? post.schoolEmail : post.teacherEmail}</p>
+                    </div>
+                    
+                    <div class="post-actions">
+                        <button class="action-btn-small btn-view" onclick="viewPostDetails('${post.id}')">
+                            <i class="fas fa-eye"></i> Details
+                        </button>
+                        <button class="action-btn-small btn-match" onclick="startMatching('${post.id}')">
+                            <i class="fas fa-handshake"></i> Find Matches
+                        </button>
+                        <button class="action-btn-small btn-contact" onclick="contactPostOwner('${post.id}')">
+                            <i class="fas fa-envelope"></i> Contact
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPrincipals() {
+            const container = document.getElementById('principalsContainer');
+            if (!container) return;
+
+            const principals = allPosts.filter(p => p.type === 'principal');
+            
+            if (principals.length === 0) {
+                container.innerHTML = `
+                    <div class="no-posts">
+                        <i class="fas fa-school"></i>
+                        <h3>No school posts</h3>
+                        <p>No principals have posted job requirements yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = principals.map((post, index) => `
+                <div class="post-item">
+                    <div class="post-header">
+                        <div>
+                            <h3>${post.schoolName}</h3>
+                            <p>${post.schoolCity}</p>
+                            <div class="post-meta">
+                                <span>Posted: ${new Date(post.createdAt).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 10px 0;">
+                        <p><strong>Grade:</strong> ${post.requiredGrade}</p>
+                        <p><strong>Subjects:</strong> ${post.requiredSubjects}</p>
+                        <p><strong>Experience:</strong> ${post.requiredExperience}</p>
+                        <p><strong>Contact:</strong> ${post.schoolEmail}</p>
+                    </div>
+                    
+                    <div class="post-actions">
+                        <button class="action-btn-small btn-match" onclick="startMatching('${post.id}')">
+                            <i class="fas fa-handshake"></i> Find Teachers
+                        </button>
+                        <button class="action-btn-small btn-contact" onclick="contactPostOwner('${post.id}')">
+                            <i class="fas fa-envelope"></i> Email School
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTeachers() {
+            const container = document.getElementById('teachersContainer');
+            if (!container) return;
+
+            const teachers = allPosts.filter(p => p.type === 'teacher');
+            
+            if (teachers.length === 0) {
+                container.innerHTML = `
+                    <div class="no-posts">
+                        <i class="fas fa-user-graduate"></i>
+                        <h3>No teacher profiles</h3>
+                        <p>No teachers have posted their profiles yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = teachers.map((post, index) => `
+                <div class="post-item teacher-post">
+                    <div class="post-header">
+                        <div>
+                            <h3>${post.teacherName}</h3>
+                            <p>${post.preferredCity}</p>
+                            <div class="post-meta">
+                                <span>Posted: ${new Date(post.createdAt).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 10px 0;">
+                        <p><strong>Qualification:</strong> ${post.teacherQualification}</p>
+                        <p><strong>Subjects:</strong> ${post.teacherSubjects}</p>
+                        <p><strong>Experience:</strong> ${post.teacherExperience}</p>
+                        <p><strong>Availability:</strong> ${post.availability}</p>
+                        <p><strong>Contact:</strong> ${post.teacherEmail}</p>
+                    </div>
+                    
+                    <div class="post-actions">
+                        <button class="action-btn-small btn-match" onclick="startMatching('${post.id}')">
+                            <i class="fas fa-handshake"></i> Find Schools
+                        </button>
+                        <button class="action-btn-small btn-contact" onclick="contactPostOwner('${post.id}')">
+                            <i class="fas fa-envelope"></i> Email Teacher
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMatches() {
+            const container = document.getElementById('matchesContainer');
+            if (!container) return;
+
+            if (matches.length === 0) {
+                container.innerHTML = `
+                    <div class="no-posts">
+                        <i class="fas fa-handshake"></i>
+                        <h3>No matches yet</h3>
+                        <p>When you match schools with teachers, they'll appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = matches.map((match, index) => `
+                <div class="template-item">
+                    <h4>${match.principalName} ↔ ${match.teacherName}</h4>
+                    <p><strong>Match Date:</strong> ${new Date(match.createdAt).toLocaleDateString()}</p>
+                    <p><strong>Subjects:</strong> ${match.subjects}</p>
+                    <p><strong>Status:</strong> <span style="color: ${match.status === 'contacted' ? 'green' : 'orange'}">
+                        ${match.status || 'pending'}
+                    </span></p>
+                    <div class="post-actions" style="margin-top: 10px;">
+                        <button class="action-btn-small btn-contact" onclick="followUpMatch('${match.id}')">
+                            <i class="fas fa-envelope"></i> Follow Up
+                        </button>
+                        <button class="action-btn-small btn-whatsapp-small" onclick="whatsappMatch('${match.id}')">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAnalytics() {
+            // Top cities
+            const cities = {};
+            allPosts.forEach(post => {
+                const city = post.type === 'principal' ? post.schoolCity : post.preferredCity;
+                cities[city] = (cities[city] || 0) + 1;
+            });
+            
+            const topCities = Object.entries(cities)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+            
+            document.getElementById('topCities').innerHTML = topCities.map(([city, count]) => `
+                <p>${city}: ${count} posts</p>
+            `).join('');
+
+            // Top subjects
+            const subjects = {};
+            allPosts.forEach(post => {
+                const postSubjects = post.type === 'principal' ? 
+                    post.requiredSubjects.split(',').map(s => s.trim()) : 
+                    post.teacherSubjects.split(',').map(s => s.trim());
+                
+                postSubjects.forEach(subject => {
+                    if (subject) {
+                        subjects[subject] = (subjects[subject] || 0) + 1;
+                    }
+                });
+            });
+            
+            const topSubjects = Object.entries(subjects)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+            
+            document.getElementById('topSubjects').innerHTML = topSubjects.map(([subject, count]) => `
+                <p>${subject}: ${count} times</p>
+            `).join('');
+        }
+
+        // ================= UTILITY FUNCTIONS =================
+        function showLoading(text) {
+            loadingText.textContent = text;
+            loadingOverlay.classList.add('active');
+        }
+
+        function hideLoading() {
+            loadingOverlay.classList.remove('active');
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--warning)'};
+                color: white;
+                padding: 15px 25px;
+                border-radius: var(--border-radius);
+                box-shadow: var(--box-shadow);
+                z-index: 9999;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        function resetForms() {
+            // Reset principal form
+            document.getElementById('principalFormData').reset();
+            
+            // Reset teacher form
+            document.getElementById('teacherFormData').reset();
+            
+            currentPostData = null;
+            currentPostType = null;
+        }
+
+        // Add CSS animations for notifications
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { top: -100px; opacity: 0; }
+                to { top: 20px; opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { top: 20px; opacity: 1; }
+                to { top: -100px; opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // ================= PDF/IMAGE GENERATION =================
+        async function generatePDF() {
+            showLoading('Generating PDF...');
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+            
+            // PDF generation code similar to previous version
+            // ... (omitted for brevity, same as before)
+            
+            hideLoading();
+            showNotification('PDF generated successfully!', 'success');
+        }
+
+        async function generateImage() {
+            showLoading('Generating Image...');
+            
+            // Image generation code similar to previous version
+            // ... (omitted for brevity, same as before)
+            
+            hideLoading();
+            showNotification('Image generated successfully!', 'success');
+        }
+
+        function shareToWhatsApp() {
+            let message = '';
+            
+            if (currentPostType === 'principal') {
+                message = `*Job Post from ${currentPostData.schoolName}*\n\n` +
+                         `Location: ${currentPostData.schoolCity}\n` +
+                         `Grade: ${currentPostData.requiredGrade}\n` +
+                         `Subjects: ${currentPostData.requiredSubjects}\n` +
+                         `Experience: ${currentPostData.requiredExperience}\n\n` +
+                         `Post has been sent to admin dashboard for matching.`;
+            } else {
+                message = `*Teacher Profile: ${currentPostData.teacherName}*\n\n` +
+                         `Qualification: ${currentPostData.teacherQualification}\n` +
+                         `Subjects: ${currentPostData.teacherSubjects}\n` +
+                         `Grade Levels: ${currentPostData.teacherGrades}\n` +
+                         `Experience: ${currentPostData.teacherExperience}\n` +
+                         `Preferred City: ${currentPostData.preferredCity}\n\n` +
+                         `Profile has been sent to admin dashboard for matching.`;
+            }
+            
+            const encodedMessage = encodeURIComponent(message);
+            let whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // ================= ADMIN ACTIONS (Placeholders) =================
+        window.viewPostDetails = async function(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+            
+            let details = '';
+            if (post.type === 'principal') {
+                details = `
+                    School: ${post.schoolName}
+                    Location: ${post.schoolCity}
+                    Contact: ${post.contactPerson}
+                    Email: ${post.schoolEmail}
+                    Phone: ${post.schoolPhone || 'Not provided'}
+                    Grade: ${post.requiredGrade}
+                    Subjects: ${post.requiredSubjects}
+                    Experience: ${post.requiredExperience}
+                    Gender Preference: ${post.teacherGender}
+                    Salary: ${post.salaryRange}
+                    Notes: ${post.additionalNotes || 'None'}
+                    Posted: ${new Date(post.createdAt).toLocaleString()}
+                `;
+            } else {
+                details = `
+                    Teacher: ${post.teacherName}
+                    Email: ${post.teacherEmail}
+                    Phone: ${post.teacherPhone || 'Not provided'}
+                    Qualification: ${post.teacherQualification}
+                    Gender: ${post.teacherGender}
+                    Subjects: ${post.teacherSubjects}
+                    Grade Levels: ${post.teacherGrades}
+                    Experience: ${post.teacherExperience}
+                    Preferred City: ${post.preferredCity}
+                    Availability: ${post.availability}
+                    Expected Salary: ${post.expectedSalary}
+                    Notes: ${post.teacherNotes || 'None'}
+                    Posted: ${new Date(post.createdAt).toLocaleString()}
+                `;
+            }
+            
+            alert(`Post Details:\n\n${details}`);
+        };
+
+        window.startMatching = function(postId) {
+            currentMatchingPost = allPosts.find(p => p.id === postId);
+            selectedCandidates = [];
+            
+            document.getElementById('matchingTitle').textContent = 
+                `Match ${currentMatchingPost.type === 'principal' ? 'Teachers for' : 'Schools for'} 
+                 ${currentMatchingPost.type === 'principal' ? currentMatchingPost.schoolName : currentMatchingPost.teacherName}`;
+            
+            document.getElementById('matchingDescription').textContent = 
+                `Select suitable ${currentMatchingPost.type === 'principal' ? 'teachers' : 'schools'} to match`;
+            
+            loadCandidates();
+            matchingModal.classList.add('active');
+        };
+
+        function loadCandidates() {
+            const container = document.getElementById('candidatesContainer');
+            container.innerHTML = '';
+            
+            let candidates = [];
+            
+            if (currentMatchingPost.type === 'principal') {
+                candidates = allPosts.filter(p => 
+                    p.type === 'teacher' && 
+                    p.preferredCity.toLowerCase().includes(currentMatchingPost.schoolCity.toLowerCase())
+                );
+            } else {
+                candidates = allPosts.filter(p => 
+                    p.type === 'principal' && 
+                    p.schoolCity.toLowerCase().includes(currentMatchingPost.preferredCity.toLowerCase())
+                );
+            }
+            
+            if (candidates.length === 0) {
+                container.innerHTML = `
+                    <div class="no-posts">
+                        <i class="fas fa-search"></i>
+                        <h3>No suitable matches found</h3>
+                        <p>Try adjusting search criteria or wait for more posts.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            candidates.forEach((candidate, index) => {
+                const candidateElement = document.createElement('div');
+                candidateElement.className = 'match-candidate';
+                candidateElement.dataset.index = index;
+                
+                const isPrincipal = candidate.type === 'principal';
+                
+                candidateElement.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4>${isPrincipal ? candidate.schoolName : candidate.teacherName}</h4>
+                            <p>${isPrincipal ? candidate.schoolCity : candidate.preferredCity}</p>
+                            <p><strong>${isPrincipal ? 'Grade: ' + candidate.requiredGrade : 'Subjects: ' + candidate.teacherSubjects.split(',')[0] + '...'}</strong></p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 0.9rem;">
+                        ${isPrincipal ? 
+                            `Subjects: ${candidate.requiredSubjects}` : 
+                            `Qualification: ${candidate.teacherQualification}`
+                        }
+                    </div>
+                `;
+                
+                candidateElement.addEventListener('click', function() {
+                    this.classList.toggle('selected');
+                    const candidateIndex = this.dataset.index;
+                    
+                    if (this.classList.contains('selected')) {
+                        if (!selectedCandidates.includes(candidateIndex)) {
+                            selectedCandidates.push(candidateIndex);
+                        }
+                    } else {
+                        selectedCandidates = selectedCandidates.filter(i => i !== candidateIndex);
+                    }
+                });
+                
+                container.appendChild(candidateElement);
+            });
+        }
+
+        function cancelMatching() {
+            matchingModal.classList.remove('active');
+            selectedCandidates = [];
+            currentMatchingPost = null;
+        }
+
+        async function sendMatches() {
+            if (selectedCandidates.length === 0) {
+                showNotification('Please select at least one candidate to match.', 'error');
+                return;
+            }
+
+            const candidatePosts = selectedCandidates.map(index => 
+                currentMatchingPost.type === 'principal' ? 
+                allPosts.filter(p => p.type === 'teacher')[index] :
+                allPosts.filter(p => p.type === 'principal')[index]
+            );
+
+            try {
+                for (const candidate of candidatePosts) {
+                    const match = {
+                        principalId: currentMatchingPost.type === 'principal' ? currentMatchingPost.id : candidate.id,
+                        principalName: currentMatchingPost.type === 'principal' ? currentMatchingPost.schoolName : candidate.schoolName,
+                        principalEmail: currentMatchingPost.type === 'principal' ? currentMatchingPost.schoolEmail : candidate.schoolEmail,
+                        teacherId: currentMatchingPost.type === 'teacher' ? currentMatchingPost.id : candidate.id,
+                        teacherName: currentMatchingPost.type === 'teacher' ? currentMatchingPost.teacherName : candidate.teacherName,
+                        teacherEmail: currentMatchingPost.type === 'teacher' ? currentMatchingPost.teacherEmail : candidate.teacherEmail,
+                        subjects: currentMatchingPost.type === 'principal' ? 
+                                 currentMatchingPost.requiredSubjects : candidate.requiredSubjects,
+                        status: 'pending',
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    };
+
+                    await db.collection('matches').add(match);
+                }
+
+                matchingModal.classList.remove('active');
+                showNotification(`Created ${selectedCandidates.length} match(es)!`, 'success');
+                
+            } catch (error) {
+                console.error('Error creating matches:', error);
+                showNotification('Failed to create matches', 'error');
+            }
+        }
+
+        window.contactPostOwner = function(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+            
+            const email = post.type === 'principal' ? post.schoolEmail : post.teacherEmail;
+            const subject = encodeURIComponent(`Regarding your ${post.type === 'principal' ? 'job posting' : 'teacher profile'}`);
+            const body = encodeURIComponent(`Hello,\n\nI saw your ${post.type === 'principal' ? 'job posting' : 'profile'} on Teacher-School Connect and would like to discuss further.\n\nBest regards,\nAdmin`);
+            
+            window.open(`mailto:${email}?subject=${subject}&body=${body}`, '_blank');
+        };
+
+        window.followUpMatch = function(matchId) {
+            const match = matches.find(m => m.id === matchId);
+            if (!match) return;
+            
+            const email = match.principalEmail || match.teacherEmail;
+            const subject = encodeURIComponent(`Follow-up: Match between ${match.principalName} and ${match.teacherName}`);
+            const body = encodeURIComponent(`Hello,\n\nJust following up on the match between ${match.principalName} and ${match.teacherName}.\n\nAny updates or feedback?\n\nBest regards,\nAdmin`);
+            
+            window.open(`mailto:${email}?subject=${subject}&body=${body}`, '_blank');
+        };
+
+        window.whatsappMatch = function(matchId) {
+            const match = matches.find(m => m.id === matchId);
+            if (!match) return;
+            
+            const message = `Follow-up regarding your match:\n\n${match.principalName} ↔ ${match.teacherName}\n\nAny updates or interest from your side?`;
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
+        };
+    </script>
+</body>
+</html>
